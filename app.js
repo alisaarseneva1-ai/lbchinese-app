@@ -127,10 +127,10 @@
           <image href="${IMG.head}" width="${W}" height="${H}"/>${bigEyes}${lids}${parts}
         </g></g></g></g>${around}</svg>`;
     }
-    const svg = (mood = "happy", cls = "china") => render(MOODS[mood] || {}, cls);
+    const svg = (mood = "happy", cls = "china") => `<span class="${cls} china-sprite mood-${mood}" role="img" aria-label="Чина"></span>`;
     // «Погладить»: прыжок и наклон головы
     function pet(el) {
-      const s = el.querySelector("svg.china") || el;
+      const s = el.querySelector(".china-sprite") || el;
       s.classList.remove("pet"); void s.getBoundingClientRect(); s.classList.add("pet");
       setTimeout(() => s.classList.remove("pet"), 1300);
     }
