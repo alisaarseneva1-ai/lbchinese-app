@@ -1275,7 +1275,7 @@
       ${PR.tm || PR.ty ? `<div class="label" style="margin-top:18px">Картой любого банка</div><div class="plans">${PR.ty ? `<button class="plan best" id="trY"><span class="tag">Выгоднее</span><b>Год картой</b><span class="price">${rub((PR.tp || [])[1] || PR.ry)}</span><small>≈${rub(Math.round(((PR.tp || [])[1] || PR.ry) / 12))}/мес · оплата за минуту</small></button>` : ""}${PR.tm && !subOn ? `<button class="plan" id="trM"><b>Месяц картой</b><span class="price">${rub((PR.tp || [])[0] || PR.rm)}</span><small>≈${perDay(((PR.tp || [])[0] || PR.rm) / 30)} ₽ в день · без автосписаний</small></button>` : ""}</div><div class="label" style="margin-top:18px">Или звёздами Telegram</div>` : ""}
       <div class="plans">
         <button class="plan best" id="buyY"><span class="tag">Выгоднее на ${PR.sv}%</span><b>Год</b><span class="price">${st(PR.y)}</span><small>≈${rub(PR.ry)} · ≈${rub(Math.round(PR.ry / 12))}/мес · ≈${perDay(PR.ry / 365)} ₽ в день</small></button>
-        ${subOn ? "" : `<button class="plan" id="buyM"><b>Месяц</b><span class="price">${st(PR.m)}</span><small>≈${rub(PR.rm)} · ≈${perDay(PR.rm / 30)} ₽ в день · продлевается сам</small></button>`}
+        ${subOn ? "" : `<button class="plan" id="buyM"><b>Месяц</b><span class="price">${st(PR.m)}</span><small>≈${rub(PR.rm)} · ≈${perDay(PR.rm / 30)} ₽ в день · ${PR.ny ? "разовая покупка" : "продлевается сам"}</small></button>`}
       </div>
       <p class="center muted small" style="margin-top:8px">Дешевле одного занятия с репетитором. Месяц отменяется в любой момент.</p>
       <div class="label" style="margin-top:18px">Что открывает Премиум</div>
@@ -1297,9 +1297,10 @@
     const buyYb = document.getElementById("buyY");
     if (PR.q && buyYb) { buyYb.insertAdjacentHTML("afterend", `<button class="plan" id="buyQ"><span class="tag tag-q">${L(`Выгоднее на ${PR.sq}%`, `Save ${PR.sq}%`)}</span><b>${L("3 месяца", "3 months")}</b><span class="price">${st(PR.q)}</span><small>≈${rub(PR.rq)} · ≈${rub(Math.round(PR.rq / 3))}${L("/мес · ровно на уровень HSK", "/mo · just right for one HSK level")}</small></button>`); on("buyQ", () => buyStars("q")); }
     const ft = $app.querySelector(".foot");
-    if (ft) { ft.insertAdjacentHTML("beforebegin", `<p class="small muted center" style="margin:14px 0 0">${L("Оплачивая подписку, ты принимаешь ", "By paying, you accept the")}<a href="#" data-doc="terms">${L("условия оферты", "Terms of Service")}</a>${L(". Месячная подписка Stars продлевается автоматически, отключить — /pay.", ". The monthly Stars subscription renews automatically; turn it off with /pay.")}</p>`);
+    if (ft) { ft.insertAdjacentHTML("beforebegin", `<p class="small muted center" style="margin:14px 0 0">${L("Оплачивая подписку, ты принимаешь ", "By paying, you accept the")}<a href="#" data-doc="terms">${L("условия оферты", "Terms of Service")}</a>${PR.ny ? "." : L(". Месячная подписка Stars продлевается автоматически, отключить — /pay.", ". The monthly Stars subscription renews automatically; turn it off with /pay.")}</p>`);
       $app.querySelectorAll("[data-doc]").forEach(x => x.onclick = e => { e.preventDefault(); openDoc(x.dataset.doc); }); }
     if (PWA) pwaPremium();
+    if (PR.ny) $app.querySelector(".plans")?.insertAdjacentHTML("beforebegin", `<p class="small"><b>${L("−40% на все тарифы до 7 января включительно", "40% off all plans through January 7")}</b><br>${L("Скидка действует на разовую покупку в период акции.", "Applies to one-time purchases during the offer.")}</p>`);
   }
 
   // ---------- настройка пиньиня ----------
