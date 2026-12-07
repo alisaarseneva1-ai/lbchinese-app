@@ -904,7 +904,7 @@
 
     $app.innerHTML = `
       <div class="top">
-        <button class="me" id="dog" aria-label="Погладить Чину">${Date.now() >= Date.parse("2026-12-07T00:00:00+03:00") && Date.now() < Date.parse("2027-01-08T00:00:00+03:00") ? '<span aria-hidden="true" style="position:absolute;inset:0;border-radius:50%;background:#f7dfe3 url(mascot/china-ny26.webp) center 22%/115% auto no-repeat;pointer-events:none"></span>' : chinaSVG(line[2])}</button>
+        <button class="me" id="dog" aria-label="Погладить Чину">${cornerAvatar(line[2])}</button>
         <div class="grow"><div class="hi">${zhDate()}</div><div class="name">${esc(S.n)}</div></div>
         <div class="streak" title="Дней подряд"><i>天</i>${S.s}</div>
       </div>
@@ -1001,7 +1001,7 @@
     document.getElementById("dog").addEventListener("click", () => {
       haptic("success");
       const t = CHINA_TAPS[tap++ % CHINA_TAPS.length], dog = document.getElementById("dog"), bub = document.getElementById("bubble");
-      dog.innerHTML = chinaSVG(t[2]); China.pet(dog);
+      dog.innerHTML = cornerAvatar(t[2]); China.pet(dog);
       bub.innerHTML = `<span class="zh">${esc(t[0])}</span><br>${esc(t[1])}`;
       speak(t[0], true);
     });
@@ -1259,6 +1259,9 @@
       } catch (e) {}
     }
     send({ t: "buy", p: k });     // ссылки ещё нет — бот пришлёт кнопку оплаты в чат
+  }
+  function cornerAvatar(mood) {
+    return Date.now() >= Date.parse("2026-12-07T00:00:00+03:00") && Date.now() < Date.parse("2027-01-08T00:00:00+03:00") ? '<span aria-hidden="true" style="position:absolute;inset:0;border-radius:50%;background:#f7dfe3 url(mascot/china-ny26.webp) center 22%/115% auto no-repeat;pointer-events:none"></span>' : chinaSVG(mood);
   }
   function planPrice(key, current, format) {
     const original = PR.ny && PR.original && PR.original[key];
