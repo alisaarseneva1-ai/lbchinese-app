@@ -904,7 +904,7 @@
 
     $app.innerHTML = `
       <div class="top">
-        <button class="me" id="dog" aria-label="Погладить Чину">${chinaSVG(line[2])}</button>
+        <button class="me" id="dog" aria-label="Погладить Чину">${Date.now() >= Date.parse("2026-12-07T00:00:00+03:00") && Date.now() < Date.parse("2027-01-08T00:00:00+03:00") ? '<span aria-hidden="true" style="position:absolute;inset:0;border-radius:50%;background:#f7dfe3 url(mascot/china-ny26.webp) center 22%/115% auto no-repeat;pointer-events:none"></span>' : chinaSVG(line[2])}</button>
         <div class="grow"><div class="hi">${zhDate()}</div><div class="name">${esc(S.n)}</div></div>
         <div class="streak" title="Дней подряд"><i>天</i>${S.s}</div>
       </div>
@@ -1260,6 +1260,10 @@
     }
     send({ t: "buy", p: k });     // ссылки ещё нет — бот пришлёт кнопку оплаты в чат
   }
+  function planPrice(key, current, format) {
+    const original = PR.ny && PR.original && PR.original[key];
+    return original ? `<del style="display:block;font-size:.65em;font-weight:400">${format(original)}</del>${current}` : current;
+  }
   function premiumScreen(feature) {
     if (!PR) return toHome();
     const rub = n => Number(n).toLocaleString("ru-RU") + " ₽", st = n => Number(n).toLocaleString("ru-RU") + " ⭐";
@@ -1274,12 +1278,12 @@
       ${PR.fo ? `<div class="prem-founder"><b>Цена основателя −30%</b> — навсегда, пока Премиум не прерывается</div>` : ""}
       ${PR.tm || PR.ty ? `<div class="label" style="margin-top:18px">Картой любого банка</div><div class="plans">${PR.ty ? `<button class="plan best" id="trY"><span class="tag">Выгоднее</span><b>Год картой</b><span class="price">${rub((PR.tp || [])[1] || PR.ry)}</span><small>≈${rub(Math.round(((PR.tp || [])[1] || PR.ry) / 12))}/мес · оплата за минуту</small></button>` : ""}${PR.tm && !subOn ? `<button class="plan" id="trM"><b>Месяц картой</b><span class="price">${rub((PR.tp || [])[0] || PR.rm)}</span><small>≈${perDay(((PR.tp || [])[0] || PR.rm) / 30)} ₽ в день · без автосписаний</small></button>` : ""}</div><div class="label" style="margin-top:18px">Или звёздами Telegram</div>` : ""}
       <div class="plans">
-        <button class="plan best" id="buyY"><span class="tag">Выгоднее на ${PR.sv}%</span><b>Год</b><span class="price">${st(PR.y)}</span><small>≈${rub(PR.ry)} · ≈${rub(Math.round(PR.ry / 12))}/мес · ≈${perDay(PR.ry / 365)} ₽ в день</small></button>
-        ${subOn ? "" : `<button class="plan" id="buyM"><b>Месяц</b><span class="price">${st(PR.m)}</span><small>≈${rub(PR.rm)} · ≈${perDay(PR.rm / 30)} ₽ в день · ${PR.ny ? "разовая покупка" : "продлевается сам"}</small></button>`}
+        <button class="plan best" id="buyY"><span class="tag">Выгоднее на ${PR.sv}%</span><b>Год</b><span class="price">${planPrice("y", st(PR.y), st)}</span><small>≈${rub(PR.ry)} · ≈${rub(Math.round(PR.ry / 12))}/мес · ≈${perDay(PR.ry / 365)} ₽ в день</small></button>
+        ${subOn ? "" : `<button class="plan" id="buyM"><b>Месяц</b><span class="price">${planPrice("m", st(PR.m), st)}</span><small>≈${rub(PR.rm)} · ≈${perDay(PR.rm / 30)} ₽ в день · ${PR.ny ? "разовая покупка" : "продлевается сам"}</small></button>`}
       </div>
       <p class="center muted small" style="margin-top:8px">Дешевле одного занятия с репетитором. Месяц отменяется в любой момент.</p>
       <div class="label" style="margin-top:18px">Что открывает Премиум</div>
-      <div class="prem-list">${PREM_LIST.map(([e_, t, s_]) => `<div class="prem-row"><span class="pe">${i3(e_, "i3r")}</span><div class="grow"><b>${t}</b><small>${s_}</small></div><span class="pk">${icon("check")}</span></div>`).join("")}</div>
+      <div class="prem-list">${PREM_LIST.map(([e_, t, s_]) => `<div class="prem-row"><span class="pe">${e_ === "film" ? svgI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>') : i3(e_, "i3r")}</span><div class="grow"><b>${t}</b><small>${s_}</small></div><span class="pk">${icon("check")}</span></div>`).join("")}</div>
       ${CL().length ? `<div class="pcard prem-code"><b>Разговорный клуб −${CL()[0].dc || 50}%</b><p class="small muted" style="margin:4px 0 0">С Премиумом запись на клуб с носителями — со скидкой. Премиум окупается уже на первом клубе.</p></div>` : ""}
       <div class="pcard prem-code"><b>Есть код доступа?</b><p class="small muted" style="margin:4px 0 0">Напиши боту <b>/code КОД</b> — Премиум включится сразу.</p></div>
       <p class="foot">Оплата — картой через Tribute или Telegram Stars. Условия: /terms · вопросы: /paysupport<br>© 2026 lbchinese · Арсеньева А. П. Копирование материалов без разрешения запрещено.</p>`;
@@ -1295,7 +1299,7 @@
     const trYb = document.getElementById("trY");
     if (PR.tq && trYb) { trYb.insertAdjacentHTML("afterend", `<button class="plan" id="trQ"><span class="tag tag-q">${L("Попробовать всерьёз", "A serious try")}</span><b>${L("3 месяца картой", "3 months by card")}</b><span class="price">${rub(rubQ)}</span><small>≈${rub(Math.round(rubQ / 3))}${L("/мес · без автосписаний", "/mo · no auto-renewal")}</small></button>`); on("trQ", () => openPay(PR.tq)); }
     const buyYb = document.getElementById("buyY");
-    if (PR.q && buyYb) { buyYb.insertAdjacentHTML("afterend", `<button class="plan" id="buyQ"><span class="tag tag-q">${L(`Выгоднее на ${PR.sq}%`, `Save ${PR.sq}%`)}</span><b>${L("3 месяца", "3 months")}</b><span class="price">${st(PR.q)}</span><small>≈${rub(PR.rq)} · ≈${rub(Math.round(PR.rq / 3))}${L("/мес · ровно на уровень HSK", "/mo · just right for one HSK level")}</small></button>`); on("buyQ", () => buyStars("q")); }
+    if (PR.q && buyYb) { buyYb.insertAdjacentHTML("afterend", `<button class="plan" id="buyQ"><span class="tag tag-q">${L(`Выгоднее на ${PR.sq}%`, `Save ${PR.sq}%`)}</span><b>${L("3 месяца", "3 months")}</b><span class="price">${planPrice("q", st(PR.q), st)}</span><small>≈${rub(PR.rq)} · ≈${rub(Math.round(PR.rq / 3))}${L("/мес · ровно на уровень HSK", "/mo · just right for one HSK level")}</small></button>`); on("buyQ", () => buyStars("q")); }
     const ft = $app.querySelector(".foot");
     if (ft) { ft.insertAdjacentHTML("beforebegin", `<p class="small muted center" style="margin:14px 0 0">${L("Оплачивая подписку, ты принимаешь ", "By paying, you accept the")}<a href="#" data-doc="terms">${L("условия оферты", "Terms of Service")}</a>${PR.ny ? "." : L(". Месячная подписка Stars продлевается автоматически, отключить — /pay.", ". The monthly Stars subscription renews automatically; turn it off with /pay.")}</p>`);
       $app.querySelectorAll("[data-doc]").forEach(x => x.onclick = e => { e.preventDefault(); openDoc(x.dataset.doc); }); }
@@ -2976,9 +2980,9 @@
     const y = (PR.yk || [])[2], q = (PR.yk || [])[1], m = (PR.yk || [])[0];
     const box = !(PR.yk && PR.yk.length) ? `<div class="pcard prem-code"><b>Оплата картой скоро появится</b><p class="small muted" style="margin:4px 0 0">Пока оформить Премиум можно в Telegram-боте @${BOT_USER}.</p></div>`
       : `<div class="label" style="margin-top:18px">Картой или через СБП</div><div class="plans">
-        <button class="plan best" id="ykY"><span class="tag">Выгоднее</span><b>Год</b><span class="price">${rub(y)}</span><small>≈${rub(Math.round(y / 12))}/мес · ≈${Math.max(1, Math.round(y / 365))} ₽ в день</small></button>
-        <button class="plan" id="ykQ"><b>3 месяца</b><span class="price">${rub(q)}</span><small>≈${rub(Math.round(q / 3))}/мес</small></button>
-        <button class="plan" id="ykM"><b>Месяц</b><span class="price">${rub(m)}</span><small>≈${Math.max(1, Math.round(m / 30))} ₽ в день</small></button></div>
+        <button class="plan best" id="ykY"><span class="tag">Выгоднее</span><b>Год</b><span class="price">${planPrice("ry", rub(y), rub)}</span><small>≈${rub(Math.round(y / 12))}/мес · ≈${Math.max(1, Math.round(y / 365))} ₽ в день</small></button>
+        <button class="plan" id="ykQ"><b>3 месяца</b><span class="price">${planPrice("rq", rub(q), rub)}</span><small>≈${rub(Math.round(q / 3))}/мес</small></button>
+        <button class="plan" id="ykM"><b>Месяц</b><span class="price">${planPrice("rm", rub(m), rub)}</span><small>≈${Math.max(1, Math.round(m / 30))} ₽ в день</small></button></div>
         <p class="center muted small" style="margin-top:8px">Разовый платёж, без автопродления — за неделю до конца Чина напомнит. Оплачивая, ты принимаешь <a href="#" data-doc="terms">условия оферты</a>.</p>`;
     const head = $app.querySelector("#urgP") || $app.querySelector(".prem-head");
     if (head) head.insertAdjacentHTML("afterend", box);
