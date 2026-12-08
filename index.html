@@ -1088,7 +1088,7 @@ body:has(.pw-back:not([hidden])) #app{padding-top:calc(56px + env(safe-area-inse
     if (!c) c = navigator.language || "ru";
     l = /^(ru|uk|be|kk|ky|uz|tg|hy|az|ka)\b/i.test(c) ? "ru" : "en"; }
   document.documentElement.lang = l;
-  var s = document.createElement("script"); s.src = l === "en" ? "app.en.js" : "app.js"; document.body.appendChild(s);
+  var s = document.createElement("script"); s.src = (l === "en" ? "app.en.js" : "app.js") + "?v=20261209-hsk-titles"; document.body.appendChild(s);
 })();
 </script>
 </body>
