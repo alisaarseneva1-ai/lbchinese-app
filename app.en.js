@@ -513,7 +513,7 @@
   async function load() {
     P = { words: new Map(), lessons: {}, sizes: {}, listening: [] }; byLevel = {};
     allP = new Promise(res => { allDone = res; });
-    PIDX = await (await fetch(PROG_DIR + "index.json", { cache: "no-cache" })).json();
+    PIDX = await (await fetch(PROG_DIR + "index.json?v=20261212-china-fixes", { cache: "no-cache" })).json();
     P.sizes = PIDX.sizes || {};
     // готовы ли mp3: проверяем один файл, не задерживая запуск
     fetch(`audio/${clipId("w:你好")}.mp3`, { method: "HEAD" }).then(r => { audioOk = r.ok; }).catch(() => {});
@@ -521,7 +521,7 @@
   function mergeLevel(raw) {
     raw.words.forEach(w => { const o = { h: w[0], p: w[1], m: w[2], lv: w[3], day: w[4], hint: w[5], ex: w[6], ext: w[7], seg: w[8] || "", exp: w[9] || "" };
       o.exs = decodeExs(o, w[10]); if (EXS_RAW && EXS_RAW[o.h]) o.exs = decodeExs(o, EXS_RAW[o.h]); P.words.set(o.h, o); (byLevel[o.lv] = byLevel[o.lv] || []).push(o); });
-    (raw.lessons || []).forEach(r => { P.lessons[raw.lv + ":" + r[0]] = { lv: +raw.lv, day: r[0], week: r[1], kind: r[2], topic: r[3], sounds: r[4], grammar: r[5], gex: r[6] || [], gq: r[7] || [], gb: Array.isArray(r[8]) ? r[8] : [] }; });
+    (raw.lessons || []).forEach(r => { P.lessons[raw.lv + ":" + r[0]] = { lv: +raw.lv, day: r[0], week: r[1], kind: ({ lesson: "урок", test: "тест", "day off": "выходной" }[r[2]] || r[2]), topic: r[3], sounds: r[4], grammar: r[5], gex: r[6] || [], gq: r[7] || [], gb: Array.isArray(r[8]) ? r[8] : [] }; });
     (raw.listening || []).forEach(x => P.listening.push({ lv: x[0], part: x[1], lines: x[2], q: x[3], opts: x[4], py: x[5], ans: x[6], ru: x[7] }));
   }
   function loadLevel(lv) {
@@ -1642,7 +1642,7 @@
   };
   async function loadExams() {
     if (EXAMS) return EXAMS;
-    EXAMS = await (await fetch("exams.en.json", { cache: "no-cache" })).json();
+    EXAMS = await (await fetch("exams.en.json?v=20261212-china-fixes", { cache: "no-cache" })).json();
     GLOSS = EXAMS.gloss || {};
     segMax = 1; P.words.forEach((_, h) => { if (h.length > segMax) segMax = h.length; });
     return EXAMS;
@@ -2263,7 +2263,7 @@
         const a = ans[it.n];
         let h = `<div class="ex-item"><div class="ex-n">${it.n}</div><div class="grow">`;
         if (it.audio && (u.match || u.items.length === 1)) h += audioBtn("a" + it.n, it.aid, it.audio, "Play");
-        if (it.q_audio && !it.audio && u.items.length > 1) h += audioBtn("q" + it.n, it.qid, [["", it.q_audio]], "Question");
+        if (it.q_audio && u.items.length > 1) h += audioBtn("q" + it.n, it.qid, [["", it.q_audio]], "Question");
         h += picH(it);
         if (it.text) h += `<div class="ex-text ${HAN.test(it.text) ? "zh" : ""}">${txt(it.text)}${it.text_py ? pyH(it.text_py) : ""}</div>`;
         if (it.q) h += `<div class="ex-q zh">${txt(it.q)}${it.q_py ? pyH(it.q_py) : ""}</div>`;

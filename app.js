@@ -513,7 +513,7 @@
   async function load() {
     P = { words: new Map(), lessons: {}, sizes: {}, listening: [] }; byLevel = {};
     allP = new Promise(res => { allDone = res; });
-    PIDX = await (await fetch(PROG_DIR + "index.json", { cache: "no-cache" })).json();
+    PIDX = await (await fetch(PROG_DIR + "index.json?v=20261212-china-fixes", { cache: "no-cache" })).json();
     P.sizes = PIDX.sizes || {};
     // готовы ли mp3: проверяем один файл, не задерживая запуск
     fetch(`audio/${clipId("w:你好")}.mp3`, { method: "HEAD" }).then(r => { audioOk = r.ok; }).catch(() => {});
@@ -1818,7 +1818,7 @@
   };
   async function loadExams() {
     if (EXAMS) return EXAMS;
-    EXAMS = await (await fetch("exams.json", { cache: "no-cache" })).json();
+    EXAMS = await (await fetch("exams.json?v=20261212-china-fixes", { cache: "no-cache" })).json();
     GLOSS = EXAMS.gloss || {};
     segMax = 1; P.words.forEach((_, h) => { if (h.length > segMax) segMax = h.length; });
     return EXAMS;
@@ -2439,7 +2439,7 @@
         const a = ans[it.n];
         let h = `<div class="ex-item"><div class="ex-n">${it.n}</div><div class="grow">`;
         if (it.audio && (u.match || u.items.length === 1)) h += audioBtn("a" + it.n, it.aid, it.audio, "Прослушать");
-        if (it.q_audio && !it.audio && u.items.length > 1) h += audioBtn("q" + it.n, it.qid, [["", it.q_audio]], "Вопрос");
+        if (it.q_audio && u.items.length > 1) h += audioBtn("q" + it.n, it.qid, [["", it.q_audio]], "Вопрос");
         h += picH(it);
         if (it.text) h += `<div class="ex-text ${HAN.test(it.text) ? "zh" : ""}">${txt(it.text)}${it.text_py ? pyH(it.text_py) : ""}</div>`;
         if (it.q) h += `<div class="ex-q zh">${txt(it.q)}${it.q_py ? pyH(it.q_py) : ""}</div>`;
