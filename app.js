@@ -127,10 +127,14 @@
           <image href="${IMG.head}" width="${W}" height="${H}"/>${bigEyes}${lids}${parts}
         </g></g></g></g>${around}</svg>`;
     }
-    const svg = (mood = "happy", cls = "china") => `<span class="${cls} china-sprite mood-${mood}" role="img" aria-label="Чина"></span>`;
+    const moodFrames = { happy:0, love:0, hungry:0, think:1, study:1, sad:1, wow:3, joy:4, party:4, star:4, jiayou:4, sleepy:4 };
+    const svg = (mood = "happy", cls = "china") => {
+      const x = [0, 307, 614, 921, 1228][moodFrames[mood] ?? 0];
+      return `<svg class="${cls} new-china" viewBox="0 0 307 415" role="img" aria-label="Чина"><svg x="0" y="0" width="307" height="415" viewBox="${x} 199 307 415" aria-hidden="true"><image style="--cx:${x+153}px" href="mascot/china-expressions.png?v=20261212-china-avatar" width="1536" height="864"/></svg></svg>`;
+    };
     // «Погладить»: прыжок и наклон головы
     function pet(el) {
-      const s = el.querySelector(".china-sprite") || el;
+      const s = el.querySelector("svg.china") || el;
       s.classList.remove("pet"); void s.getBoundingClientRect(); s.classList.add("pet");
       setTimeout(() => s.classList.remove("pet"), 1300);
     }
@@ -1261,7 +1265,7 @@
     send({ t: "buy", p: k });     // ссылки ещё нет — бот пришлёт кнопку оплаты в чат
   }
   function cornerAvatar(mood) {
-    return Date.now() >= Date.parse("2026-12-07T00:00:00+03:00") && Date.now() < Date.parse("2027-01-08T00:00:00+03:00") ? '<span aria-hidden="true" style="position:absolute;inset:0;border-radius:50%;background:#f7dfe3 url(mascot/china-ny26.webp) center 22%/115% auto no-repeat;pointer-events:none"></span>' : chinaSVG(mood);
+    return chinaSVG(mood);
   }
   function planPrice(key, current, format) {
     const original = PR.ny && PR.original && PR.original[key];
