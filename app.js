@@ -127,10 +127,11 @@
           <image href="${IMG.head}" width="${W}" height="${H}"/>${bigEyes}${lids}${parts}
         </g></g></g></g>${around}</svg>`;
     }
-    const moodFrames = { happy:0, love:0, hungry:0, think:1, study:1, sad:1, wow:3, joy:4, party:4, star:4, jiayou:4, sleepy:4 };
+    const transparentPoses = {"happy":["mascot/china-happy-alpha.webp",520,475,"67 -3 385 468"],"think":["mascot/china-think-alpha.webp",520,520,"50 1 429 512"],"stern":["mascot/china-stern-alpha.webp",520,520,"45 1 430 514"],"wow":["mascot/china-wow-alpha.webp",520,520,"40 -4 441 528"],"joy":["mascot/china-joy-alpha.webp",520,520,"51 -4 427 518"],"love":["mascot/china-love-alpha.webp",520,475,"67 -3 385 467"]};
+    const moodPoses = { happy:"happy", love:"love", hungry:"happy", think:"think", study:"stern", sad:"think", wow:"wow", joy:"joy", party:"joy", star:"joy", jiayou:"joy", sleepy:"joy" };
     const svg = (mood = "happy", cls = "china") => {
-      const x = [0, 307, 614, 921, 1228][moodFrames[mood] ?? 0];
-      return `<svg class="${cls} new-china" viewBox="0 0 307 415" role="img" aria-label="Чина"><svg x="0" y="0" width="307" height="415" viewBox="${x} 199 307 415" aria-hidden="true"><image style="--cx:${x+153}px" href="mascot/china-expressions.png?v=20261212-china-avatar" width="1536" height="864"/></svg></svg>`;
+      const [file, w, h, view] = transparentPoses[moodPoses[mood] || "happy"];
+      return `<svg class="${cls} new-china" viewBox="${view}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Чина"><image href="${file}" width="${w}" height="${h}"/></svg>`;
     };
     // «Погладить»: прыжок и наклон головы
     function pet(el) {
