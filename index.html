@@ -1076,6 +1076,14 @@ body:has(.pw-back:not([hidden])) #app{padding-top:calc(56px + env(safe-area-inse
 /* China: approved white canvas; component palette unchanged. */
 html,body{background:#fff!important}
 body::before{background:none!important}
+
+/* New Year notice, using the existing Premium card styles. */
+.prem-strip.sale-strip{margin-top:14px;margin-bottom:2px}
+.sale-strip .crown{width:40px;height:40px}
+.sale-strip .crown img{width:39px;height:39px}
+.sale-strip small{max-width:198px}
+.sale-strip .go-s{padding:8px 12px}
+.sale-strip + .hero{margin-top:12px}
 </style>
 </head>
 <body>
@@ -1096,7 +1104,7 @@ body::before{background:none!important}
     if (!c) c = navigator.language || "ru";
     l = /^(ru|uk|be|kk|ky|uz|tg|hy|az|ka)\b/i.test(c) ? "ru" : "en"; }
   document.documentElement.lang = l;
-  var s = document.createElement("script"); s.src = (l === "en" ? "app.en.js" : "app.js") + "?v=20261213-web-card"; document.body.appendChild(s);
+  var s = document.createElement("script"); s.src = (l === "en" ? "app.en.js" : "app.js") + "?v=20261213-ny-home"; document.body.appendChild(s);
 })();
 </script>
 </body>

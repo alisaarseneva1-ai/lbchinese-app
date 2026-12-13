@@ -891,6 +891,7 @@
   // ---------- главная ----------
   const lessonLock = l => !l ? "" : (S.done && l.kind !== "выходной" && !can("ahead")) || (l.lv >= 7 && !can("hsk79")) || (lvPaid(l.lv) && !can("levels"))
     || (l.kind === "тест" && l.topic.startsWith("Пробный экзамен") && !can("final")) ? " " + LOCK : "";
+  const showNewYearPremium = (now = Date.now()) => !!PR?.ny && now >= Date.parse("2026-12-07T00:00:00+03:00") && now < Date.parse("2027-01-08T00:00:00+03:00");
   function home() {
     if (!lvOk[curLv()]) return waitLevel(home);
     const l = lesson(S.l, S.d);
@@ -913,6 +914,7 @@
         <div class="streak" title="Day streak"><i>天</i>${S.s}</div>
       </div>
       <div class="title-big" id="bubble"><span class="zh">${esc(line[0])}</span><br>${esc(line[1])}</div>
+      ${showNewYearPremium() ? `<button class="prem-strip sale-strip" type="button" id="yearSale"><span class="crown">${i3("gift", "i3r")}</span><span class="grow"><b>40% off Premium</b><small>Happy New Year!</small></span><span class="go-s">See plans</span></button>` : ""}
       ${S.ok ? feedHtml() : ""}
       ${S.ok && l && S.s >= 2 && !S.sd && !S.done ? `<button class="save-streak" id="saveS"><span class="fire">${i3("flame", "i3r")}</span><span class="grow" style="text-align:left"><b>Save your streak: ${S.s} ${plural(S.s, "day", "days", "days")}</b><small>Chína is guarding it — a lesson or a quick review will do.${S.fz ? ` Streak freezes left: ${S.fz}.` : ""}</small></span><span class="go-s">Start</span></button>` : ""}
 
@@ -994,6 +996,7 @@
     on("hskkP", need(needP("hskk", () => go(hskkHub))));
     on("askT", need(() => askSheet()));
     on("premB", () => go(() => premiumScreen()));
+    on("yearSale", () => go(() => premiumScreen()));
     document.querySelectorAll("[data-club]").forEach(b => b.addEventListener("click", () => { haptic(); send({ t: "club", i: +b.dataset.club }); }));
     on("lifeW", () => go(lifeTab, false));
     on("scanW", needP("scan", () => go(scanScreen)));
