@@ -3216,6 +3216,106 @@
     cleanup = () => { CHAT.open = false; if (rec) try { rec.stop(); } catch (e) {} chatPoll(); };
   }
 
+
+  // Short, local-only first exercise. Existing auth, deep links, and lessons keep their original path.
+  function quickFirstPractice(complete) {
+    dropNav();
+    const A = [
+['你好','Nǐ hǎo','Привет','Как поздороваться?',['你好','谢谢','再见'],0,'你好','Nǐ hǎo'],
+['我叫安娜','Wǒ jiào Ānnà','Меня зовут Анна','Как сказать «Меня зовут Анна»?',['你好，安娜','我叫安娜','谢谢，安娜'],1,'我叫安娜','Wǒ jiào Ānnà'],
+['昨天我去了学校','Zuótiān wǒ qù le xuéxiào','Вчера я ходила в школу','Как сказать «Вчера я ходила в школу»?',['明天我去学校','我在学校','昨天我去了学校'],2,'昨天我去了学校','Zuótiān wǒ qù le xuéxiào'],
+['如果下雨，我们就不去了','Rúguǒ xiàyǔ, wǒmen jiù bú qù le','Если пойдёт дождь, мы не пойдём','Какая фраза выражает условие?',['如果下雨，我们就不去了','虽然下雨，我们还是去了','因为下雨，我们没去'],0,'如果…就…','Rúguǒ… jiù…'],
+['尽管很忙，她还是抽空学习','Jǐnguǎn hěn máng, tā háishi chōukòng xuéxí','Хоть она и занята, она всё равно находит время учиться','Какая фраза значит «несмотря на занятость»?',['因为很忙，她不想学习','尽管很忙，她还是抽空学习','她最近没什么事，所以每天都学习'],1,'尽管…还是…','Jǐnguǎn… háishi…'],
+['与其临时抱佛脚，不如每天练习','Yǔqí línshí bào fójiǎo, bùrú měitiān liànxí','Вместо того чтобы готовиться в последний момент, лучше заниматься ежедневно','Что выражает «вместо … лучше …»?',['即使…也…','不但…而且…','与其…不如…'],2,'与其…不如…','Yǔqí… bùrú…']
+,
+['他一再推迟决定，以至于错过了机会','Tā yízài tuīchí juédìng, yǐzhìyú cuòguò le jīhuì','Он снова и снова откладывал решение и в итоге упустил возможность','Что здесь вводит последствие?',['以至于','即便','至于'],0,'以至于','Yǐzhìyú'],
+['这项举措看似稳妥，实则风险不小','Zhè xiàng jǔcuò kànsì wěntuǒ, shízé fēngxiǎn bù xiǎo','Мера кажется надёжной, но на деле риски немалые','Какое слово значит «на деле»?',['看似','实则','稳妥'],1,'看似…实则…','Kànsì… shízé…'],
+['我们不能因噎废食，应该找到解决办法','Wǒmen bù néng yīnyē fèishí, yīnggāi zhǎodào jiějué bànfǎ','Не стоит отказываться от дела из-за одной проблемы. Нужно найти решение.','Что в этой фразе значит 因噎废食?',['Действовать наугад','Искать компромисс','Отказаться от дела из-за одной проблемы'],2,'因噎废食','Yīnyē fèishí'],
+['此举无异于把成本转嫁给消费者','Cǐjǔ wúyìyú bǎ chéngběn zhuǎnjià gěi xiāofèizhě','По сути, этот шаг перекладывает расходы на потребителей','Что в этом предложении значит 无异于?',['Равносильно','Противоречит','Не зависит от'],0,'无异于','Wúyìyú']
+];
+    let level = 0;
+    const widget = (caption,b,body) => {
+      $app.innerHTML = '<div class="qstart"><div class="qstart-brand">' + chinaSVG("happy") + '<b>Чина</b></div>' + b + '<section class="qstart-hero"><h1>' + caption + '</h1>' + body + '</section><div id="qstart-actions"></div></div>';
+      const title=$app.querySelector("h1"); title.tabIndex=-1; title.focus({preventScroll:true});
+      return $app.querySelector("#qstart-actions");
+    };
+    const btn=(label,handler,klass="",sub="")=>{
+      const b=document.createElement("button"); b.type="button";b.className=klass;
+      if(klass==="qstart-card"){const span=document.createElement("span");const strong=document.createElement("b");strong.textContent=label;span.append(strong);if(sub){const sm=document.createElement("small");sm.textContent=sub;span.append(sm);}b.append(span);const arrow=document.createElement("span");arrow.setAttribute("aria-hidden","true");arrow.textContent="›";b.append(arrow);}
+      else b.textContent=label;
+      b.onclick=handler;
+      return b;
+    };
+    const back='<button type="button" class="qstart-back">‹ Назад</button>';
+    const goBack=fn=>{$app.querySelector(".qstart-back").onclick=fn;};
+    function entry(){
+      const actions=widget("Начнём китайский?","",'<p>Выберите, с чего хотите начать. Первое задание '+(PWA?'можно пройти без регистрации.':'можно пройти сразу здесь, в Telegram.')+'</p>');
+      actions.append(btn("С нуля",()=>{level=0;exercise()},"qstart-card","Первые слова"),btn("Уже учу китайский",levels,"qstart-card","Выбрать свой уровень"));
+      if(PWA) actions.append(btn("У меня уже есть аккаунт",()=>complete(false),"pw-link"));
+    }
+    function levels(){
+      const actions=widget("Какой у вас уровень?",back,"<p>Попробуйте задание на своём уровне. Выбор можно изменить.</p>");
+      actions.className="qstart-levels";goBack(entry);
+      A.slice(1).forEach((_,i)=>actions.append(btn("HSK "+(i+1),()=>{level=i+1;exercise()},"qstart-level")));
+      actions.append(btn("Не знаю уровень · начать с азов",()=>{level=0;exercise()},"pw-link"));
+    }
+    function exercise(){
+      const d=A[level],actions=widget("Первое задание",back,'<p class="eyebrow">'+(level?"HSK "+level+" · ПРИМЕР ПРАКТИКИ":"С НУЛЯ · ПРИВЕТСТВИЕ")+'</p><div class="qstart-zh" lang="zh-CN">'+esc(d[0])+'</div><p>'+esc(d[1])+'</p><p>'+esc(d[2])+'</p>');goBack(level?levels:entry);
+      const q=document.createElement("h2");q.textContent=d[3];actions.append(q);
+      const feedback=document.createElement("p");feedback.setAttribute("aria-live","polite");feedback.className="qstart-feedback";
+      const next=btn("Посмотреть результат",result,"primary");next.hidden=true;
+      const options=d[4].map((s,i)=>btn(s,()=>{options.forEach(o=>o.removeAttribute("data-answer")); const ok=i===d[5];options[i].dataset.answer=ok?"correct":"retry";feedback.textContent=ok?"Верно!":"Пока нет. Посмотрите на пример и попробуйте ещё раз.";next.hidden=!ok;},"qstart-level"));
+      actions.append(...options,feedback,next);
+    }
+    function result(){
+      const d=A[level],actions=widget(level?"Первый шаг на уровне HSK "+level:"Уже можете поздороваться","",'<p class="eyebrow">ПЕРВОЕ ЗАДАНИЕ ПРОЙДЕНО</p><div class="qstart-zh" lang="zh-CN">'+esc(d[6])+'</div><p>'+esc(d[7])+'</p>');
+      const p=document.createElement("p");p.textContent=level?"В следующий раз повторите фразу без подсказки и попробуйте ещё одно задание.":"В следующий раз попробуйте вспомнить «привет» без подсказки, а потом научитесь представляться.";
+      actions.append(p,btn(PWA?"Сохранить прогресс":"Продолжить обучение",()=>complete(true,level),"primary"),btn("Попробовать ещё раз",entry,"pw-link"));
+    }
+    entry();
+  }
+  let firstStateFetched = false, firstPracticeSavedHere = false;
+  async function beginFirstVisit() {
+    // Don't intercept pre-existing deep links, returning accounts, offline Telegram or other language builds.
+    if (!location.search && PWA && !PWK) {
+      let timer;
+      const session = await Promise.race([
+        siteGet("app/key").catch(()=>null),
+        new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1600);})
+      ]);
+      clearTimeout(timer);
+      if (session && session.status===200 && session.data && session.data.k) {
+        PWN=session.data.name||""; pwaKey(session.data.k); return false;
+      }
+      return new Promise(resolve=>quickFirstPractice((completed,level)=>{
+        if (completed) { store.set("qstart_practice",{ level:level||1, date:new Date().toISOString().slice(0,10) }); firstPracticeSavedHere = !!store.get("qstart_practice",null); }
+        resolve(false);
+      }));
+    }
+    const tgEntry = tg && (tg.initData || (S !== DEMO && S.tk)) &&
+      Array.from(new URLSearchParams(location.search).keys()).every(k=>k==="s" || k==="lang");
+    if (tgEntry) {
+      const before = S;
+      await fetchState(); firstStateFetched = true;
+      if (before !== S && (S.neu || S.ob === 1)) {
+        const cacheKey = "qstart_tg_done_" + ((tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || String(S.tk || "").split(".")[0] || "guest");
+        if (!S.neu && store.get(cacheKey, false)) return false;
+        if (S.neu) {
+          quickFirstPractice(()=>{
+            openTg("https://t.me/"+BOT_USER);
+            toast("В чате с ботом нажмите «Старт», чтобы продолжить обучение");
+          });
+          return true;
+        }
+        return new Promise(resolve=>quickFirstPractice((completed)=>{
+          if (completed) store.set(cacheKey, true);
+          resolve(false);
+        }));
+      }
+    }
+    return false;
+  }
+
   // ---------- старт ----------
   if (tg) {
     tg.ready(); tg.expand();
@@ -3226,5 +3326,9 @@
   }
   const VIEW = new URLSearchParams(location.search).get("v");
   if (PWA) document.documentElement.dataset.theme = "light";
-  Promise.all([load(), PWA ? pwaBoot() : fetchState()]).then(() => loadLevel(S.l)).then(() => { setTimeout(loadRest, 30); setTimeout(loadExamples, 1500); }).then(() => VIEW === "hsk" ? go(can("exam") ? hskHub : () => premiumScreen("exam")) : VIEW === "hskk" ? go(can("hskk") ? hskkHub : () => premiumScreen("hskk")) : VIEW === "film" ? go(filmsScreen) : VIEW === "league" ? go(leagueScreen) : VIEW === "premium" ? go(() => premiumScreen()) : VIEW === "life" ? go(lifeTab, false) : VIEW === "scan" ? !can("scan") ? go(() => premiumScreen("scan")) : (+new URLSearchParams(location.search).get("sid") ? (go(scanScreen), openScan(+new URLSearchParams(location.search).get("sid"))) : go(scanScreen)) : PWA && new URLSearchParams(location.search).has("chat") ? go(chatScreen) : toHome()).catch(e => { $app.innerHTML = `<div class="paper">Не удалось загрузить программу<p class="muted small">${esc(e.message)}</p></div>`; });
+  const initialResources = tg ? load() : null;
+  const normalBoot = () => Promise.all([initialResources || load(), PWA ? pwaBoot() : firstStateFetched ? Promise.resolve() : fetchState()]).then(() => loadLevel(S.l)).then(() => { setTimeout(loadRest, 30); setTimeout(loadExamples, 1500); }).then(() => VIEW === "hsk" ? go(can("exam") ? hskHub : () => premiumScreen("exam")) : VIEW === "hskk" ? go(can("hskk") ? hskkHub : () => premiumScreen("hskk")) : VIEW === "film" ? go(filmsScreen) : VIEW === "league" ? go(leagueScreen) : VIEW === "premium" ? go(() => premiumScreen()) : VIEW === "life" ? go(lifeTab, false) : VIEW === "scan" ? !can("scan") ? go(() => premiumScreen("scan")) : (+new URLSearchParams(location.search).get("sid") ? (go(scanScreen), openScan(+new URLSearchParams(location.search).get("sid"))) : go(scanScreen)) : PWA && new URLSearchParams(location.search).has("chat") ? go(chatScreen) : toHome()).catch(e => { $app.innerHTML = `<div class="paper">Не удалось загрузить программу<p class="muted small">${esc(e.message)}</p></div>`; });
+  if (initialResources) initialResources.catch(()=>{});
+  const startNormal = () => normalBoot().then(()=>{ if(firstPracticeSavedHere && S.srv) toast("Первое задание сохранено на этом устройстве"); });
+  beginFirstVisit().then(handled=>{if(!handled)startNormal();},startNormal);
 })();
